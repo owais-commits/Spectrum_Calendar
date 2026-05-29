@@ -29,4 +29,19 @@ object DateTimeUtils {
     ).toLocalDateTime(timeZone)
 
     fun addHours(dateTime: LocalDateTime, hours: Int): LocalDateTime = addMinutes(dateTime, hours * 60)
+
+    fun atTime(date: LocalDate, hour: Int, minute: Int): LocalDateTime =
+        LocalDateTime(date.year, date.monthNumber, date.dayOfMonth, hour, minute)
+
+    fun addDays(dateTime: LocalDateTime, days: Int): LocalDateTime {
+        val shifted = java.time.LocalDateTime.parse(dateTime.toString()).plusDays(days.toLong())
+        return LocalDateTime.parse(shifted.toString())
+    }
+
+    fun addWeeks(dateTime: LocalDateTime, weeks: Int): LocalDateTime = addDays(dateTime, weeks * 7)
+
+    fun addMonths(dateTime: LocalDateTime, months: Int): LocalDateTime {
+        val shifted = java.time.LocalDateTime.parse(dateTime.toString()).plusMonths(months.toLong())
+        return LocalDateTime.parse(shifted.toString())
+    }
 }

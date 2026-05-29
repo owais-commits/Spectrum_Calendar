@@ -1,11 +1,13 @@
 package com.owais.minimalcalendar.domain.usecase
 
 import com.owais.minimalcalendar.domain.model.AgendaItem
+import com.owais.minimalcalendar.domain.model.CalendarTimelineDay
 import com.owais.minimalcalendar.domain.model.Event
 import com.owais.minimalcalendar.domain.model.SettingsState
 import com.owais.minimalcalendar.domain.model.Space
 import com.owais.minimalcalendar.domain.model.SpaceDetail
 import com.owais.minimalcalendar.domain.model.Todo
+import com.owais.minimalcalendar.util.DateTimeUtils
 import com.owais.minimalcalendar.domain.repository.AgendaRepository
 import com.owais.minimalcalendar.domain.repository.EventRepository
 import com.owais.minimalcalendar.domain.repository.SettingsRepository
@@ -13,9 +15,13 @@ import com.owais.minimalcalendar.domain.repository.SpaceRepository
 import com.owais.minimalcalendar.domain.repository.TodoRepository
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.plus
 
 @Singleton
 class AppUseCases @Inject constructor(
@@ -30,6 +36,46 @@ class AppUseCases @Inject constructor(
 
     fun observeCalendarTimeline(date: LocalDate): Flow<List<AgendaItem>> =
         agendaRepository.observeCalendarTimeline(date)
+
+    fun observeCalendarTimelineDays(
+        startDate: LocalDate,
+        dayCount: Int,
+        includeCompletedTodos: Boolean = true
+    ): Flow<List<CalendarTimelineDay>> {
+        val endDateExclusive = startDate.plus(DatePeriod(days = dayCount))
+        val rangeStart = DateTimeUtils.startOfDay(startDate)
+        val rangeEnd = DateTimeUtils.startOfDay(endDateExclusive)
+        val dates = (0 until dayCount).map { offset -> startDate.plus(DatePeriod(days = offset)) }
+
+        return combine(
+            eventRepository.observeEvents(rangeStart, rangeEnd),
+            todoRepository.observeTodos(includeCompleted = true)
+        ) { events, todos ->
+            val itemsByDate = buildMap<LocalDate, MutableList<AgendaItem>> {
+                events.forEach { event ->
+                    val date = event.startAt.date
+                    if (date >= startDate && date < endDateExclusive) {
+                        getOrPut(date) { mutableListOf() }.add(AgendaItem.EventItem(event))
+                    }
+                }
+                todos.forEach { (todo, space) ->
+                    if (!includeCompletedTodos && todo.isCompleted) return@forEach
+                    val date = todo.dueAt?.date ?: todo.createdAt.date
+                    if (date >= startDate && date < endDateExclusive) {
+                        getOrPut(date) { mutableListOf() }.add(AgendaItem.TodoItem(todo, space))
+                    }
+                }
+            }
+
+            dates.map { date ->
+                CalendarTimelineDay(
+                    date = date,
+                    isToday = date == DateTimeUtils.today(),
+                    items = itemsByDate[date].orEmpty().sortedBy { it.sortAt }
+                )
+            }
+        }
+    }
 
     suspend fun getTodayPreview(limit: Int): List<AgendaItem> = agendaRepository.getTodayPreview(limit)
 

@@ -123,6 +123,7 @@ class TodoEditorViewModel @Inject constructor(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TodoEditorScreen(
     viewModel: TodoEditorViewModel = hiltViewModel(),

@@ -95,10 +95,7 @@ fun MinimalCalendarApp() {
             }
             composable(AppRoute.Calendar.route) {
                 val viewModel: CalendarViewModel = hiltViewModel()
-                CalendarScreen(
-                    viewModel = viewModel,
-                    onAddEvent = { navController.navigate(AppRoute.EventEditor.create()) }
-                )
+                CalendarScreen(viewModel = viewModel)
             }
             composable(
                 route = AppRoute.EventEditor.route,

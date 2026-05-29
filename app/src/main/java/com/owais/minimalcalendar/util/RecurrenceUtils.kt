@@ -7,7 +7,6 @@ import com.owais.minimalcalendar.domain.model.Space
 import kotlinx.datetime.Instant
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 
@@ -40,9 +39,9 @@ object RecurrenceUtils {
                 occurrences += buildOccurrence(event, space, cursorStart, cursorEnd)
             }
             cursorStart = when (event.recurrenceRule) {
-                RecurrenceRule.DAILY -> cursorStart.plus(DatePeriod(days = 1))
-                RecurrenceRule.WEEKLY -> cursorStart.plus(DatePeriod(days = 7))
-                RecurrenceRule.MONTHLY -> cursorStart.plus(DatePeriod(months = 1))
+                RecurrenceRule.DAILY -> DateTimeUtils.addDays(cursorStart, 1)
+                RecurrenceRule.WEEKLY -> DateTimeUtils.addWeeks(cursorStart, 1)
+                RecurrenceRule.MONTHLY -> DateTimeUtils.addMonths(cursorStart, 1)
                 RecurrenceRule.NONE -> cursorStart
             }
             safety++

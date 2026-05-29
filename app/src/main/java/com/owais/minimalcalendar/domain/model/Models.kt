@@ -85,6 +85,12 @@ data class CalendarDaySummary(
     val todoCount: Int
 )
 
+data class CalendarTimelineDay(
+    val date: LocalDate,
+    val isToday: Boolean,
+    val items: List<AgendaItem>
+)
+
 data class SettingsState(
     val dailyRemindersEnabled: Boolean = true,
     val showCompletedTodos: Boolean = false,

@@ -11,8 +11,6 @@ import com.owais.minimalcalendar.util.DateTimeUtils
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlinx.datetime.DatePeriod
-import kotlinx.datetime.plus
 
 @Singleton
 class ReminderSchedulerImpl @Inject constructor(
@@ -90,9 +88,9 @@ class ReminderSchedulerImpl @Inject constructor(
             var safety = 0
             while (DateTimeUtils.toEpochMillis(candidate) <= System.currentTimeMillis() && safety < 365) {
                 candidate = when (event.recurrenceRule) {
-                    RecurrenceRule.DAILY -> candidate.plus(DatePeriod(days = 1))
-                    RecurrenceRule.WEEKLY -> candidate.plus(DatePeriod(days = 7))
-                    RecurrenceRule.MONTHLY -> candidate.plus(DatePeriod(months = 1))
+                    RecurrenceRule.DAILY -> DateTimeUtils.addDays(candidate, 1)
+                    RecurrenceRule.WEEKLY -> DateTimeUtils.addWeeks(candidate, 1)
+                    RecurrenceRule.MONTHLY -> DateTimeUtils.addMonths(candidate, 1)
                     RecurrenceRule.NONE -> candidate
                 }
                 safety++

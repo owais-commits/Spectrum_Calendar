@@ -10,12 +10,12 @@ object SampleSeed {
 
     fun seed(db: SupportSQLiteDatabase) {
         val now = DateTimeUtils.now()
-        val morningStart = now.date.atTime(9, 0)
-        val morningEnd = now.date.atTime(10, 0)
-        val afternoonStart = now.date.atTime(13, 30)
-        val afternoonEnd = now.date.atTime(14, 30)
-        val dinnerStart = now.date.plus(DatePeriod(days = 1)).atTime(19, 0)
-        val dinnerEnd = now.date.plus(DatePeriod(days = 1)).atTime(20, 0)
+        val morningStart = DateTimeUtils.atTime(now.date, 9, 0)
+        val morningEnd = DateTimeUtils.atTime(now.date, 10, 0)
+        val afternoonStart = DateTimeUtils.atTime(now.date, 13, 30)
+        val afternoonEnd = DateTimeUtils.atTime(now.date, 14, 30)
+        val dinnerStart = DateTimeUtils.atTime(now.date.plus(DatePeriod(days = 1)), 19, 0)
+        val dinnerEnd = DateTimeUtils.atTime(now.date.plus(DatePeriod(days = 1)), 20, 0)
 
         db.execSQL(
             """
